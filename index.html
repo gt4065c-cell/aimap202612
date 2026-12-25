@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>AI 서비스 지도</title>
+<meta name="claude:search" content="AI 서비스 48개를 지하철 노선도로 그린 클릭형 인포그래픽입니다. 역을 누르면 하는 일, 무료 범위, 2025년 지도와 달라진 점, 첫 질문 예시와 바로가기가 나옵니다. 과제별 추천 노선, 검색, 써 본 도구 스탬프가 있습니다. AI 도구 모음, AI tools map, subway map of AI services.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="AI 도구 48개를 지하철 노선도로 봅니다. 역을 누르면 하는 일, 무료 범위, 첫 질문이 나옵니다.">
+<link rel="canonical" href="https://gt4065c-cell.github.io/aimap202612/">
+<meta property="og:type" content="website"><meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="AI 서비스 지도 2026년 12월"><meta property="og:description" content="AI 도구 48개를 지하철 노선도로 봅니다. 역을 누르면 하는 일, 무료 범위, 첫 질문이 나옵니다.">
+<meta property="og:url" content="https://gt4065c-cell.github.io/aimap202612/"><meta property="og:image" content="https://gt4065c-cell.github.io/aimap202612/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M0 26h64v12H0z' fill='%2300a84d'/%3E%3Ccircle cx='32' cy='32' r='17' fill='%23fff' stroke='%2314202b' stroke-width='8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10161c);--ink:light-dark(#14202b,#eef3f6);--soft:light-dark(#54616d,#a9b6c0);--rule:light-dark(#d5dce1,#33404b);--fill:light-dark(#eef2f4,#1b252e);--green:#00a84d;--band:light-dark(#00a84d,#00793a);--plate:light-dark(#fff,#10161c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+.in{max-width:1240px;margin:0 auto;padding-inline:max(16px,2.5vw)}
+h1,h2,h3,p{margin:0}
+h2{font-size:clamp(24px,3vw,32px);font-weight:900;line-height:1.2;letter-spacing:-.02em}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #ffb400;outline-offset:2px}
+a{color:inherit}
+
+/* 역명판 */
+.sign{padding-block:26px 18px}
+.board{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:var(--band);color:#fff;height:62px}
+.board p{padding-inline:max(16px,2.5vw);font-weight:700;font-size:17px;line-height:1.3}
+.board p:last-child{text-align:right}
+.board h1{background:var(--plate);color:var(--ink);border:7px solid var(--band);border-radius:60px;padding:16px 44px;font-size:clamp(28px,4vw,46px);line-height:1.1;font-weight:900;letter-spacing:-.03em;white-space:nowrap;margin-block:-20px}
+.lead{padding-top:38px;max-width:none;text-align:center;font-size:17px;color:var(--soft)}
+@media(max-width:700px){.board p{display:none}.board{grid-template-columns:1fr}.board h1{justify-self:center;padding:14px 28px}}
+
+/* 조작 */
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:10px}
+.ctl input{flex:1 1 210px;height:46px;border:2px solid var(--ink);border-radius:23px;background:var(--bg);padding:0 20px;font-size:16px}
+.chip{min-height:46px;border:0;border-radius:23px;background:var(--fill);padding:0 18px;font-weight:700;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#stamp{margin-left:auto;font-weight:700;font-size:15px}
+.trips{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-bottom:6px}
+.trips b{font-size:15px;margin-right:4px}
+.steps{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.steps li{position:relative;padding:34px 14px 6px 0}
+.steps li::before{content:"";position:absolute;top:13px;left:0;right:0;height:8px;background:var(--ink)}
+.steps li:last-child::before{right:auto;width:26px}
+.steps i{position:absolute;top:2px;left:0;width:30px;height:30px;border-radius:50%;background:var(--bg);border:5px solid var(--ink);font:900 14px/20px "Gothic A1",sans-serif;text-align:center}
+.steps button{border:0;background:none;padding:8px 0 0;text-align:left;font-weight:700;font-size:17px;text-decoration:underline;text-underline-offset:4px;display:block}
+.steps span{color:var(--soft);font-size:15px}
+
+/* 노선도 */
+#map{display:block;width:100%;height:auto;margin-top:6px;user-select:none}
+#map.tall{max-width:600px;margin-inline:auto}
+#map text{fill:var(--ink);font-weight:700}
+.trk{fill:none;stroke-width:10;stroke-linecap:round;stroke-linejoin:round;transition:opacity .2s}
+.st{cursor:pointer;transition:opacity .2s}
+.st:focus{outline:none}
+.st circle.o{fill:var(--bg);stroke:var(--ink);stroke-width:4}
+.st:hover text.nm,.st.on text.nm{text-decoration:underline;text-underline-offset:4px}
+.st:focus-visible circle.o{stroke:#ffb400;stroke-width:7}
+.st.on circle.o{fill:var(--ink)}
+#map .st.on .num{fill:var(--bg)}
+.st.off{opacity:.16}.dim .trk,.dim .pill{opacity:.25}
+#map text.sub{font-size:13px;fill:var(--soft)}
+#none{padding:14px 0;text-align:center;font-weight:700}
+
+/* 승차권 */
+#card{position:fixed;z-index:5;top:50%;translate:0 -50%;width:390px;max-height:min(88vh,720px);overflow:auto;background:var(--bg);border:2px solid var(--ink);border-radius:14px;box-shadow:0 14px 44px #0005}
+#card.r{right:max(20px,calc(50vw - 600px))}#card.l{left:max(20px,calc(50vw - 600px))}
+#card header{position:sticky;top:0;display:flex;align-items:center;gap:12px;padding:12px 10px 12px 20px;font-weight:700}
+#card header span{flex:1}
+#x{width:44px;height:44px;border:0;background:none;color:inherit;font-size:26px;line-height:1}
+#body{padding:16px 20px 20px}
+#body h3{font-size:28px;font-weight:900;line-height:1.2}
+#body dl{margin:14px 0;border-top:1px solid var(--rule)}
+#body dl div{display:grid;grid-template-columns:86px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--rule);font-size:15px;line-height:1.5}
+#body dt{color:var(--soft)}#body dd{margin:0}
+.try{background:var(--fill);border-radius:10px;padding:12px 14px;font-size:15px}
+.try b{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.try button{border:0;background:none;min-height:36px;font-weight:700;text-decoration:underline;text-underline-offset:3px;font-size:14px}
+.go{display:flex;gap:10px;margin-top:14px}
+.go a,.go button{flex:1;min-height:48px;display:grid;place-items:center;border-radius:24px;font-weight:700;border:2px solid var(--ink);text-decoration:none;background:none;padding:4px 10px;text-align:center;line-height:1.25}
+.go a{background:var(--ink);color:var(--bg)}
+.go button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#06210f}
+@media(max-width:700px){#card,#card.r,#card.l{left:0;right:0;top:auto;bottom:0;translate:none;width:auto;max-height:72vh;border-radius:18px 18px 0 0;border-width:2px 0 0}}
+
+/* 아래 소식 */
+.news{background:var(--fill);margin-top:36px;padding-block:44px}
+.news .in{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px}
+@media(max-width:860px){.news .in{grid-template-columns:minmax(0,1fr)}}
+.chg{list-style:none;margin:18px 0 0;padding:0}
+.chg li{padding:13px 0;border-top:2px solid var(--ink)}
+.chg b{display:block;font-size:19px;line-height:1.35}
+.chg s{color:var(--soft);font-weight:500}
+.bar{display:grid;grid-template-columns:118px 1fr;gap:10px;align-items:center;margin-top:10px;font-size:15px}
+.bar div{display:flex;align-items:center;gap:8px;font-weight:700;white-space:nowrap}
+.bar i{height:24px;background:var(--green);border-radius:0 12px 12px 0;flex:none}
+.small{font-size:14px;color:var(--soft);margin-top:14px}
+.offer{margin-top:26px;background:#ffcf33;color:#14202b;border-radius:14px;padding:18px 20px}
+.offer b{font-size:19px;display:block;line-height:1.35}
+footer{padding-block:26px 50px;font-size:14px;color:var(--soft)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--ink)}
+footer ul{margin:0;padding-left:20px;columns:2 300px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header class="sign">
+  <div class="board"><p>2025년 지도<br>역 30곳</p><h1>AI 서비스 지도</h1><p>2026년 12월 지도<br>역 48곳</p></div>
+  <p class="lead in">역을 누르면 하는 일, 무료 범위, 첫 질문과 바로가기가 나옵니다.</p>
+</header>
+<main>
+  <div class="in">
+    <div class="ctl">
+      <input id="q" type="search" placeholder="이름이나 할 일로 찾기 (예: 자막)" aria-label="서비스 찾기" autocomplete="off">
+      <span id="filters" style="display:contents"></span>
+      <span id="stamp" role="status"></span>
+    </div>
+    <div class="trips" id="trips"><b>오늘 할 일</b></div>
+    <ol class="steps" id="steps" hidden></ol>
+    <svg id="map" role="group" aria-label="AI 서비스 노선도"></svg>
+    <p id="none" hidden>맞는 역이 없습니다. 다른 낱말로 찾아보세요.</p>
+  </div>
+  <section class="news"><div class="in">
+    <div>
+      <h2>2025년 지도에서 달라진 역</h2>
+      <ul class="chg">
+        <li><b><s>릴리스 AI</s> 리드레이</b>이름과 주소가 readray.ai로 바뀌었습니다.</li>
+        <li><b><s>노트북LM</s> 제미나이 노트북</b>2026년 7월에 이름을 바꿨고 제미나이 앱과 이어졌습니다.</li>
+        <li><b><s>ImageFX</s> Google Flow</b>그림과 영상 작업실이 하나로 합쳐졌습니다.</li>
+        <li><b><s>Grok 3</s> Grok 4.7</b>버전이 올라가 지도에서는 숫자를 뺐습니다.</li>
+        <li><b>문을 닫은 곳: Sora</b>OpenAI의 영상 AI는 2026년 4월 앱을, 9월 개발자용까지 닫았습니다. 옛 강의 자료에 있다면 Google Flow나 Kling으로 바꾸세요.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>한국인이 많이 타는 AI</h2>
+      <div id="bars" style="margin-top:18px"></div>
+      <p class="small">2026년 10월 월간 이용자, 단위 만 명. 와이즈앱·리테일 표본 조사(스마트폰 앱).</p>
+      <div class="offer" id="offer" hidden><b>대학생은 12월 31일까지 Google AI Plus 1년 무료</b>결제 수단을 등록해야 하고 1년 뒤 자동으로 결제됩니다. 조건을 확인하고 <a href="https://one.google.com/ai-student" target="_blank" rel="noopener">구글 학생 혜택</a>에서 신청하세요.</div>
+    </div>
+  </div></section>
+</main>
+<footer class="in">
+  <p>2026년 12월 25일 조사한 내용입니다. 무료 범위와 요금은 자주 바뀌니 가입 전에 공식 페이지를 확인하세요.</p>
+  <details><summary>조사에 쓴 자료</summary><ul id="src"></ul></details>
+</footer>
+<aside id="card" role="dialog" aria-labelledby="nm" hidden><header id="hd"><span></span><button id="x" aria-label="닫기">×</button></header><div id="body"></div></aside>
+<script src="data.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), by = Object.fromEntries(S.map(s => [s.id, s]));
+const col = l => `light-dark(${LINES[l].color},${LINES[l].night})`;
+const inLine = l => S.filter(s => s.l === l);
+const store = { get(){ try { return JSON.parse(localStorage.getItem('aimap-used') || '[]') } catch { return [] } }, set(v){ try { localStorage.setItem('aimap-used', JSON.stringify(v)) } catch {} } };
+let used = new Set(store.get().filter(i => by[i])), cur = null, trip = null, filter = 'all', tall = null;
+const tag = s => s.was ? '이름 바뀜' : s.old ? '' : '새로';
+const F = { all: ['전체', () => 1], neu: ['새로 추가', s => !s.old], was: ['이름 바뀜', s => s.was], free: ['무료로 시작', s => s.free] };
+
+// 역 하나: up이면 이름을 선 위에
+function station(s, x, y, side, hub) {
+  const t = tag(s), step = trip ? TRIPS[trip - 1].s.findIndex(a => a[0] === s.id) + 1 : 0, r = hub ? 13 : 10;
+  const p = { up: [x, t ? y - 40 : y - 22, 'middle'], down: [x, y + 36, 'middle'], right: [x + 24, y + 6, 'start'], left: [x - 24, y + 6, 'end'] }[side];
+  return `<g class="st" data-id="${s.id}" tabindex="0" role="button" aria-label="${s.n}${t ? ', ' + t : ''}">
+    <rect x="${x - 34}" y="${y - (side === 'up' ? 56 : 22)}" width="68" height="78" fill="transparent"/>
+    <circle class="o" cx="${x}" cy="${y}" r="${step ? 15 : r}"/>${used.has(s.id) ? `<circle cx="${x}" cy="${y}" r="${r - 4.5}" fill="${col('hub')}"/>` : ''}
+    ${step ? `<text x="${x}" y="${y + 6}" class="num" text-anchor="middle" font-size="16">${step}</text>` : ''}
+    <text class="nm" x="${p[0]}" y="${p[1]}" text-anchor="${p[2]}" font-size="16">${s.n}</text>
+    ${t ? `<text class="sub" x="${p[0]}" y="${p[1] + 17}" text-anchor="${p[2]}">${t}</text>` : ''}</g>`;
+}
+const pill = (l, x, y, end) => { const w = LINES[l].name.length * 15 + 26, a = end ? x - w : x;
+  return `<g class="pill"><rect x="${a}" y="${y}" width="${w}" height="30" rx="15" style="fill:${col(l)}"/><text x="${a + w / 2}" y="${y + 21}" text-anchor="middle" font-size="15" style="fill:light-dark(${LINES[l].dark ? '#14202b' : '#fff'},#10161c)">${LINES[l].name}</text></g>` };
+const track = (l, d) => `<path class="trk" d="${d}" style="stroke:${col(l)}"/>`;
+const loop = (x, y, w, h) => `<rect class="trk" x="${x}" y="${y}" width="${w}" height="${h}" rx="56" style="stroke:${col('hub')};stroke-width:14"/>`;
+function hubs(x, y, w, h) {
+  const c = inLine('hub'), P = [[x + w * .26, y, 'down'], [x + w * .74, y, 'down'], [x, y + h / 2, 'right'], [x + w, y + h / 2, 'left'], [x + w * .26, y + h, 'up'], [x + w * .74, y + h, 'up']];
+  return c.map((s, i) => station(s, ...P[i], 1)).join('');
+}
+function wide() {
+  const X = 440, Y = 300, W = 360, H = 210, m = Y + H / 2, a = X + W * .26, b = X + W * .74;
+  const R = { study: ['L', 105, `M${a} ${Y}V135Q${a} 105 ${a - 30} 105H60`, 450], app: ['R', 105, `M${b} ${Y}V135Q${b} 105 ${b + 30} 105H1180`, 790],
+    note: ['L', 272, `M${X} ${m - 6}H410Q392 ${m - 6} 392 ${m - 24}V290Q392 272 374 272H60`, 325], slide: ['L', 556, `M${X} ${m + 6}H410Q392 ${m + 6} 392 ${m + 24}V538Q392 556 374 556H60`, 340],
+    play: ['R', 272, `M${X + W} ${m - 6}H830Q848 ${m - 6} 848 ${m - 24}V290Q848 272 866 272H1180`, 915], sound: ['R', 556, `M${X + W} ${m + 6}H830Q848 ${m + 6} 848 ${m + 24}V538Q848 556 866 556H1180`, 900],
+    image: ['L', 724, `M${a} ${Y + H}V694Q${a} 724 ${a - 30} 724H60`, 440], auto: ['R', 724, `M${b} ${Y + H}V694Q${b} 724 ${b + 30} 724H1180`, 776] };
+  let t = '', g = '';
+  for (const [l, [side, y, d, x0]] of Object.entries(R)) {
+    const c = inLine(l), x1 = side === 'L' ? 60 : 1180;
+    t += track(l, d) + pill(l, side === 'L' ? 14 : 1226, y - 86, side === 'R');
+    c.forEach((s, i) => g += station(s, x0 + (x1 - x0) * i / (c.length - 1), y, (c.length - 1 - i) % 2 ? 'up' : 'down'));
+  }
+  $('map').setAttribute('viewBox', '0 0 1240 780');
+  return t + loop(X, Y, W, H) + pill('hub', X + W / 2 - 73, m - 15) + g + hubs(X, Y, W, H);
+}
+function narrow() {
+  let y = 262, t = '', g = '', x = [66, 158, 250, 342], pass = '';
+  for (const l of Object.keys(LINES).slice(1)) {
+    const c = inLine(l), two = c.length > 4, A = y + 92, B = A + 104;
+    t += pill(l, 40, y) + track(l, two ? `M66 ${A}H350Q378 ${A} 378 ${A + 28}V${B - 28}Q378 ${B} 350 ${B}H${x[8 - c.length]}` : `M66 ${A}H${x[c.length - 1]}`);
+    c.forEach((s, i) => g += i < 4 ? station(s, x[i], A, i % 2 ? 'up' : 'down') : station(s, x[7 - i], B, 'down'));
+    pass += `M20 ${A}H50`; y = (two ? B : A) + 66; pass += '';
+    var last = A;
+  }
+  $('map').setAttribute('viewBox', `0 0 400 ${y}`);
+  return `<path d="M36 130H20V${last}${pass}" fill="none" stroke="var(--rule)" stroke-width="6" stroke-dasharray="2 9" stroke-linecap="round"/>` + t + loop(36, 24, 328, 210) + pill('hub', 127, 114) + g + hubs(36, 24, 328, 210);
+}
+function draw() { tall = $('map').parentNode.clientWidth < 1000; $('map').classList.toggle('tall', tall); $('map').innerHTML = tall ? narrow() : wide(); mark(); }
+function mark() {
+  const q = $('q').value.trim().toLowerCase(), ids = trip && new Set(TRIPS[trip - 1].s.map(a => a[0])); let n = 0;
+  for (const e of $('map').querySelectorAll('.st')) {
+    const s = by[e.dataset.id], ok = (!ids || ids.has(s.id)) && F[filter][1](s) && (!q || [s.n, s.k, s.was, s.d, LINES[s.l].name].join(' ').toLowerCase().includes(q));
+    e.classList.toggle('off', !ok); e.classList.toggle('on', cur === s.id); n += ok ? 1 : 0;
+  }
+  $('map').classList.toggle('dim', n < S.length); $('none').hidden = n > 0;
+  $('stamp').textContent = used.size ? `써 본 역 ${used.size}곳` : '';
+  for (const b of $('filters').children) b.setAttribute('aria-pressed', b.dataset.f === filter);
+  [...$('trips').querySelectorAll('button')].forEach((b, i) => b.setAttribute('aria-pressed', trip === i + 1));
+}
+function open(id, from) {
+  const s = by[id]; cur = id;
+  const L = LINES[s.l]; $('hd').style.background = L.color; $('hd').style.color = L.dark ? '#14202b' : '#fff'; $('hd').firstChild.textContent = L.name;
+  const row = (a, b) => b ? `<div><dt>${a}</dt><dd>${b}</dd></div>` : '';
+  $('body').innerHTML = `<h3 id="nm">${s.n}</h3><p>${s.d}</p><dl>${row('지금은', s.now)}${row('무료 범위', s.free || '이번 조사에서 확인하지 못했습니다. 공식 요금 페이지를 보세요.')}${row('옛 이름', s.was)}${row('2025년 메모', s.memo)}</dl>
+    <div class="try"><b>첫 질문 <button id="copy">복사</button></b>${s.t}</div>
+    <div class="go"><a href="${s.u}" target="_blank" rel="noopener">${s.n} 열기</a><button id="use" aria-pressed="${used.has(id)}">${used.has(id) ? '써 봤어요 ✓' : '써 봤어요'}</button></div>`;
+  const e = from || $('map').querySelector(`[data-id=${id}]`), r = e.getBoundingClientRect();
+  $('card').className = r.left + r.width / 2 > innerWidth / 2 ? 'l' : 'r'; $('card').hidden = false; $('card').scrollTop = 0; $('x').focus({ preventScroll: true }); mark();
+  $('copy').onclick = async () => { try { await navigator.clipboard.writeText(s.t); $('copy').textContent = '복사했어요' } catch { $('copy').textContent = '글을 길게 눌러 복사하세요' } };
+  $('use').onclick = () => { used.has(id) ? used.delete(id) : used.add(id); store.set([...used]); const o = used.has(id); $('use').setAttribute('aria-pressed', o); $('use').textContent = o ? '써 봤어요 ✓' : '써 봤어요'; draw(); };
+}
+function close() { const id = cur; $('card').hidden = true; cur = null; mark(); if (id) $('map').querySelector(`[data-id=${id}]`)?.focus({ preventScroll: true }); }
+$('filters').innerHTML = Object.entries(F).map(([k, [n, f]]) => `<button class="chip" data-f="${k}">${n} ${S.filter(f).length}</button>`).join('');
+$('trips').insertAdjacentHTML('beforeend', TRIPS.map((t, i) => `<button class="chip" data-t="${i + 1}">${t.n}</button>`).join(''));
+$('filters').onclick = e => { const b = e.target.closest('button'); if (b) { filter = b.dataset.f; if (trip) setTrip(null); mark(); } };
+function setTrip(n) { trip = n; $('steps').hidden = !n; $('steps').innerHTML = n ? TRIPS[n - 1].s.map(([id, w], i) => `<li><i>${i + 1}</i><button data-id="${id}">${by[id].n}</button><span>${w}</span></li>`).join('') : ''; draw(); }
+$('trips').onclick = e => { const b = e.target.closest('button'); if (b) { filter = 'all'; $('q').value = ''; setTrip(trip === +b.dataset.t ? null : +b.dataset.t); } };
+$('steps').onclick = e => { const b = e.target.closest('button'); if (b) open(b.dataset.id, b); };
+$('q').oninput = () => { if (trip) setTrip(null); mark(); };
+$('map').onclick = e => { const g = e.target.closest('.st'); if (g) open(g.dataset.id); };
+$('map').onkeydown = e => { const g = e.target.closest('.st'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(g.dataset.id); } };
+$('x').onclick = close;
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('card').hidden) close(); });
+document.addEventListener('click', e => { if (!$('card').hidden && !e.target.closest('#card,.st,#steps')) close(); });
+$('bars').innerHTML = USERS.map(([n, v]) => `<div class="bar"><span>${n}</span><div><i style="width:${v / 2551 * 74}%"></i>${v.toLocaleString()}</div></div>`).join('');
+$('offer').hidden = new Date() >= new Date(2027, 0, 1);
+$('src').innerHTML = [['와이즈앱·리테일 이용자 조사(와이드경제)', 'https://www.widedaily.com/news/articleView.html?idxno=303247'], ['노트북LM 개명(구글)', 'https://blog.google/innovation-and-ai/products/gemini-notebook/notebooklm-gemini-notebook/?hl=ko'], ['ImageFX와 Flow 통합', 'https://www.testingcatalog.com/google-merges-imagefx-and-whisk-into-flow-on-labs'], ['리드레이 개명과 무료 범위', 'https://aiworkbook.kr/readray-lilys-ai/'], ['Manus 독립 운영', 'https://explainx.ai/blog/manus-independent-operations-resumed-september-2026'], ['영상 AI 비교와 Sora 종료', 'https://tech-insider.org/best-ai-video-generator-2026/'], ['영상 AI 무료 범위', 'https://felloai.com/best-free-ai-video-generators/'], ['Google Flow', 'https://felloai.com/google-flow/'], ['Claude 문서·슬라이드·디자인', 'https://claude.com/changelog/docs-slides-design-out-of-beta'], ['Gamma 5', 'https://powerdrill.ai/blog/gamma-5'], ['앱 만들기 도구 비교', 'https://aicomparison.ai/best-vibe-coding-tools/'], ['논문 도구 비교', 'https://effortlessacademic.com/the-best-ai-tools-for-literature-review-in-2026/'], ['음성·음악 무료 범위', 'https://dev.to/cyberyogi/what-is-actually-free-for-ai-voice-music-and-sound-effects-in-2026-50bl'], ['자동화 도구 비교', 'https://www.enrichlabs.ai/blog/make-vs-zapier'], ['다글로 무료 범위', 'https://wikidocs.net/blog/@ai_agent_skill/38678/'], ['구글 학생 혜택', 'https://blog.google/innovation-and-ai/products/gemini-app/student-offer-google-ai/?amp=']].map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`).join('');
+let w = 0; const ro = new ResizeObserver(() => { const n = $('map').parentNode.clientWidth < 1000; if (n !== tall) draw(); }); ro.observe($('map').parentNode);
+draw();
+}
+</script></body></html>
