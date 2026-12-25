@@ -40,7 +40,7 @@ a{color:inherit}
 .ctl input{flex:1 1 210px;height:46px;border:2px solid var(--ink);border-radius:23px;background:var(--bg);padding:0 20px;font-size:16px}
 .chip{min-height:46px;border:0;border-radius:23px;background:var(--fill);padding:0 18px;font-weight:700;font-size:15px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-#stamp{margin-left:auto;font-weight:700;font-size:15px}
+#stamp{margin-left:auto;font-weight:700;font-size:15px}#stamp:empty{display:none}
 .trips{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-bottom:6px}
 .trips b{font-size:15px;margin-right:4px}
 .steps{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
@@ -53,7 +53,6 @@ a{color:inherit}
 
 /* 노선도 */
 #map{display:block;width:100%;height:auto;margin-top:6px;user-select:none}
-#map.tall{max-width:600px;margin-inline:auto}
 #map text{fill:var(--ink);font-weight:700}
 .trk{fill:none;stroke-width:10;stroke-linecap:round;stroke-linejoin:round;transition:opacity .2s}
 .st{cursor:pointer;transition:opacity .2s}
@@ -66,6 +65,31 @@ a{color:inherit}
 .st.off{opacity:.16}.dim .trk,.dim .pill{opacity:.25}
 #map text.sub{font-size:13px;fill:var(--soft)}
 #none{padding:14px 0;text-align:center;font-weight:700}
+
+/* 휴대폰: 노선을 고르면 역이 세로로 */
+#phone{max-width:640px;margin:8px auto 0}
+#pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#pick button{border:0;border-radius:10px;background:var(--fill);min-height:50px;padding:6px 2px 9px;font-weight:700;font-size:15px;line-height:1.2;position:relative;overflow:hidden}
+#pick button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--c)}
+#pick button[aria-pressed=true]{background:var(--c);color:var(--on)}
+#ttl{font-size:20px;font-weight:900;line-height:1.3;margin:20px 0 4px;scroll-margin-top:12px}
+#ttl small{display:block;font-size:14px;font-weight:500;color:var(--soft)}
+#list{list-style:none;margin:0;padding:0}
+#list li{position:relative}
+#list li::before{content:"";position:absolute;left:14px;top:0;bottom:0;width:8px;background:var(--c)}
+#list li:first-child::before{top:50%}#list li:last-child::before{bottom:50%}#list li:only-child::before{display:none}
+#list button{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr) 20px;gap:14px;align-items:center;width:100%;min-height:66px;border:0;background:none;padding:8px 0;text-align:left}
+#list button::after{content:"";width:9px;height:9px;border:solid var(--soft);border-width:3px 3px 0 0;rotate:45deg}
+#list i{width:26px;height:26px;margin-left:5px;border-radius:50%;background:var(--bg);border:5px solid var(--ink);font:900 14px/16px "Gothic A1",sans-serif;text-align:center}
+#list i.n{width:34px;height:34px;margin-left:1px;line-height:25px}
+#list i.u{background:var(--green)}
+#list b{font-size:18px;line-height:1.3}
+#list em{font-style:normal;font-size:13px;font-weight:700;background:var(--fill);border-radius:9px;padding:2px 8px;margin-left:8px;white-space:nowrap}
+#list span span{display:block;font-size:15px;line-height:1.4;color:var(--soft)}
+#more{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}
+@media(max-width:1031px){.lead{display:none}.sign{padding-bottom:22px}
+.trips{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*max(16px,2.5vw));padding:2px max(16px,2.5vw) 8px;scrollbar-width:none}.trips>*{flex:none}
+.ctl{padding-block:4px 10px}}
 
 /* 승차권 */
 #card{position:fixed;z-index:5;top:50%;translate:0 -50%;width:390px;max-height:min(88vh,720px);overflow:auto;background:var(--bg);border:2px solid var(--ink);border-radius:14px;box-shadow:0 14px 44px #0005}
@@ -119,6 +143,12 @@ footer ul{margin:0;padding-left:20px;columns:2 300px}
     </div>
     <div class="trips" id="trips"><b>오늘 할 일</b></div>
     <ol class="steps" id="steps" hidden></ol>
+    <div id="phone" hidden>
+      <div id="pick" role="group" aria-label="노선 고르기"></div>
+      <h2 id="ttl"></h2>
+      <ol id="list"></ol>
+      <div id="more"></div>
+    </div>
     <svg id="map" role="group" aria-label="AI 서비스 노선도"></svg>
     <p id="none" hidden>맞는 역이 없습니다. 다른 낱말로 찾아보세요.</p>
   </div>
@@ -153,7 +183,7 @@ const $ = i => document.getElementById(i), by = Object.fromEntries(S.map(s => [s
 const col = l => `light-dark(${LINES[l].color},${LINES[l].night})`;
 const inLine = l => S.filter(s => s.l === l);
 const store = { get(){ try { return JSON.parse(localStorage.getItem('aimap-used') || '[]') } catch { return [] } }, set(v){ try { localStorage.setItem('aimap-used', JSON.stringify(v)) } catch {} } };
-let used = new Set(store.get().filter(i => by[i])), cur = null, trip = null, filter = 'all', tall = null;
+let used = new Set(store.get().filter(i => by[i])), cur = null, trip = null, filter = 'all', tall = null, line = 'hub';
 const tag = s => s.was ? '이름 바뀜' : s.old ? '' : '새로';
 const F = { all: ['전체', () => 1], neu: ['새로 추가', s => !s.old], was: ['이름 바뀜', s => s.was], free: ['무료로 시작', s => s.free] };
 
@@ -191,26 +221,30 @@ function wide() {
   $('map').setAttribute('viewBox', '0 0 1240 780');
   return t + loop(X, Y, W, H) + pill('hub', X + W / 2 - 73, m - 15) + g + hubs(X, Y, W, H);
 }
-function narrow() {
-  let y = 262, t = '', g = '', x = [66, 158, 250, 342], pass = '';
-  for (const l of Object.keys(LINES).slice(1)) {
-    const c = inLine(l), two = c.length > 4, A = y + 92, B = A + 104;
-    t += pill(l, 40, y) + track(l, two ? `M66 ${A}H350Q378 ${A} 378 ${A + 28}V${B - 28}Q378 ${B} 350 ${B}H${x[8 - c.length]}` : `M66 ${A}H${x[c.length - 1]}`);
-    c.forEach((s, i) => g += i < 4 ? station(s, x[i], A, i % 2 ? 'up' : 'down') : station(s, x[7 - i], B, 'down'));
-    pass += `M20 ${A}H50`; y = (two ? B : A) + 66; pass += '';
-    var last = A;
-  }
-  $('map').setAttribute('viewBox', `0 0 400 ${y}`);
-  return `<path d="M36 130H20V${last}${pass}" fill="none" stroke="var(--rule)" stroke-width="6" stroke-dasharray="2 9" stroke-linecap="round"/>` + t + loop(36, 24, 328, 210) + pill('hub', 127, 114) + g + hubs(36, 24, 328, 210);
+const isTall = () => $('q').closest('.in').clientWidth < 1000;
+function draw() {
+  tall = isTall(); $('phone').hidden = !tall; $('map').toggleAttribute('hidden', tall); $('steps').hidden = !trip || tall;
+  (tall ? $('more') : $('stamp')).insertAdjacentElement(tall ? 'beforeend' : 'beforebegin', $('filters'));
+  $('map').innerHTML = tall ? '' : wide(); mark();
 }
-function draw() { tall = $('map').parentNode.clientWidth < 1000; $('map').classList.toggle('tall', tall); $('map').innerHTML = tall ? narrow() : wide(); mark(); }
+const on = l => `light-dark(${LINES[l].dark ? '#14202b' : '#fff'},#10161c)`;
+function phone() {
+  const q = $('q').value.trim(), hit = trip ? TRIPS[trip - 1].s.map(a => by[a[0]]) : q || filter !== 'all' ? S.filter(s => match(s)) : inLine(line);
+  const one = !trip && !q && filter === 'all';
+  $('pick').innerHTML = Object.keys(LINES).map(l => `<button data-l="${l}" aria-pressed="${one && l === line}" style="--c:${col(l)};--on:${on(l)}">${LINES[l].name.replace(/ 순환선$|선$/, '')}</button>`).join('');
+  $('ttl').innerHTML = (trip ? TRIPS[trip - 1].n : one ? LINES[line].name : q ? '찾은 역' : F[filter][0]) + ` ${hit.length}곳<small>${trip ? '번호 순서대로 써 보세요.' : '이름을 누르면 무료 범위와 바로가기가 나옵니다.'}</small>`;
+  $('list').innerHTML = hit.map((s, i) => `<li style="--c:${trip ? 'var(--ink)' : col(s.l)}"><button data-id="${s.id}"><i class="${trip ? 'n' : used.has(s.id) ? 'u' : ''}">${trip ? i + 1 : ''}</i><span><b>${s.n}</b>${tag(s) ? `<em>${tag(s)}</em>` : ''}<span>${trip ? TRIPS[trip - 1].s[i][1] : s.d}</span></span></button></li>`).join('');
+  $('none').hidden = hit.length > 0;
+}
+function match(s) { const q = $('q').value.trim().toLowerCase(); return F[filter][1](s) && (!q || [s.n, s.k, s.was, s.d, LINES[s.l].name].join(' ').toLowerCase().includes(q)); }
 function mark() {
-  const q = $('q').value.trim().toLowerCase(), ids = trip && new Set(TRIPS[trip - 1].s.map(a => a[0])); let n = 0;
+  const ids = trip && new Set(TRIPS[trip - 1].s.map(a => a[0])); let n = 0;
   for (const e of $('map').querySelectorAll('.st')) {
-    const s = by[e.dataset.id], ok = (!ids || ids.has(s.id)) && F[filter][1](s) && (!q || [s.n, s.k, s.was, s.d, LINES[s.l].name].join(' ').toLowerCase().includes(q));
+    const s = by[e.dataset.id], ok = (!ids || ids.has(s.id)) && match(s);
     e.classList.toggle('off', !ok); e.classList.toggle('on', cur === s.id); n += ok ? 1 : 0;
   }
   $('map').classList.toggle('dim', n < S.length); $('none').hidden = n > 0;
+  if (tall) phone();
   $('stamp').textContent = used.size ? `써 본 역 ${used.size}곳` : '';
   for (const b of $('filters').children) b.setAttribute('aria-pressed', b.dataset.f === filter);
   [...$('trips').querySelectorAll('button')].forEach((b, i) => b.setAttribute('aria-pressed', trip === i + 1));
@@ -222,28 +256,30 @@ function open(id, from) {
   $('body').innerHTML = `<h3 id="nm">${s.n}</h3><p>${s.d}</p><dl>${row('지금은', s.now)}${row('무료 범위', s.free || '이번 조사에서 확인하지 못했습니다. 공식 요금 페이지를 보세요.')}${row('옛 이름', s.was)}${row('2025년 메모', s.memo)}</dl>
     <div class="try"><b>첫 질문 <button id="copy">복사</button></b>${s.t}</div>
     <div class="go"><a href="${s.u}" target="_blank" rel="noopener">${s.n} 열기</a><button id="use" aria-pressed="${used.has(id)}">${used.has(id) ? '써 봤어요 ✓' : '써 봤어요'}</button></div>`;
-  const e = from || $('map').querySelector(`[data-id=${id}]`), r = e.getBoundingClientRect();
+  const e = from || document.querySelector(`#map [data-id=${id}],#list [data-id=${id}]`), r = e.getBoundingClientRect();
   $('card').className = r.left + r.width / 2 > innerWidth / 2 ? 'l' : 'r'; $('card').hidden = false; $('card').scrollTop = 0; $('x').focus({ preventScroll: true }); mark();
   $('copy').onclick = async () => { try { await navigator.clipboard.writeText(s.t); $('copy').textContent = '복사했어요' } catch { $('copy').textContent = '글을 길게 눌러 복사하세요' } };
   $('use').onclick = () => { used.has(id) ? used.delete(id) : used.add(id); store.set([...used]); const o = used.has(id); $('use').setAttribute('aria-pressed', o); $('use').textContent = o ? '써 봤어요 ✓' : '써 봤어요'; draw(); };
 }
-function close() { const id = cur; $('card').hidden = true; cur = null; mark(); if (id) $('map').querySelector(`[data-id=${id}]`)?.focus({ preventScroll: true }); }
+function close() { const id = cur; $('card').hidden = true; cur = null; mark(); if (id) document.querySelector(`#map [data-id=${id}],#list [data-id=${id}]`)?.focus({ preventScroll: true }); }
 $('filters').innerHTML = Object.entries(F).map(([k, [n, f]]) => `<button class="chip" data-f="${k}">${n} ${S.filter(f).length}</button>`).join('');
 $('trips').insertAdjacentHTML('beforeend', TRIPS.map((t, i) => `<button class="chip" data-t="${i + 1}">${t.n}</button>`).join(''));
-$('filters').onclick = e => { const b = e.target.closest('button'); if (b) { filter = b.dataset.f; if (trip) setTrip(null); mark(); } };
-function setTrip(n) { trip = n; $('steps').hidden = !n; $('steps').innerHTML = n ? TRIPS[n - 1].s.map(([id, w], i) => `<li><i>${i + 1}</i><button data-id="${id}">${by[id].n}</button><span>${w}</span></li>`).join('') : ''; draw(); }
+$('filters').onclick = e => { const b = e.target.closest('button'); if (b) { filter = b.dataset.f; if (trip) setTrip(null); mark(); if (tall) $('ttl').scrollIntoView({ block: 'start' }); } };
+function setTrip(n) { trip = n; $('steps').innerHTML = n ? TRIPS[n - 1].s.map(([id, w], i) => `<li><i>${i + 1}</i><button data-id="${id}">${by[id].n}</button><span>${w}</span></li>`).join('') : ''; draw(); }
 $('trips').onclick = e => { const b = e.target.closest('button'); if (b) { filter = 'all'; $('q').value = ''; setTrip(trip === +b.dataset.t ? null : +b.dataset.t); } };
+$('pick').onclick = e => { const b = e.target.closest('button'); if (b) { line = b.dataset.l; filter = 'all'; $('q').value = ''; setTrip(null); $('pick').querySelector(`[data-l=${line}]`).focus({ preventScroll: true }); } };
+$('list').onclick = e => { const b = e.target.closest('button'); if (b) open(b.dataset.id, b); };
 $('steps').onclick = e => { const b = e.target.closest('button'); if (b) open(b.dataset.id, b); };
 $('q').oninput = () => { if (trip) setTrip(null); mark(); };
 $('map').onclick = e => { const g = e.target.closest('.st'); if (g) open(g.dataset.id); };
 $('map').onkeydown = e => { const g = e.target.closest('.st'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(g.dataset.id); } };
 $('x').onclick = close;
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('card').hidden) close(); });
-document.addEventListener('click', e => { if (!$('card').hidden && !e.target.closest('#card,.st,#steps')) close(); });
+document.addEventListener('click', e => { if (!$('card').hidden && !e.composedPath().some(n => n.matches?.('#card,.st,#steps,#list'))) close(); });
 $('bars').innerHTML = USERS.map(([n, v]) => `<div class="bar"><span>${n}</span><div><i style="width:${v / 2551 * 74}%"></i>${v.toLocaleString()}</div></div>`).join('');
 $('offer').hidden = new Date() >= new Date(2027, 0, 1);
 $('src').innerHTML = [['와이즈앱·리테일 이용자 조사(와이드경제)', 'https://www.widedaily.com/news/articleView.html?idxno=303247'], ['노트북LM 개명(구글)', 'https://blog.google/innovation-and-ai/products/gemini-notebook/notebooklm-gemini-notebook/?hl=ko'], ['ImageFX와 Flow 통합', 'https://www.testingcatalog.com/google-merges-imagefx-and-whisk-into-flow-on-labs'], ['리드레이 개명과 무료 범위', 'https://aiworkbook.kr/readray-lilys-ai/'], ['Manus 독립 운영', 'https://explainx.ai/blog/manus-independent-operations-resumed-september-2026'], ['영상 AI 비교와 Sora 종료', 'https://tech-insider.org/best-ai-video-generator-2026/'], ['영상 AI 무료 범위', 'https://felloai.com/best-free-ai-video-generators/'], ['Google Flow', 'https://felloai.com/google-flow/'], ['Claude 문서·슬라이드·디자인', 'https://claude.com/changelog/docs-slides-design-out-of-beta'], ['Gamma 5', 'https://powerdrill.ai/blog/gamma-5'], ['앱 만들기 도구 비교', 'https://aicomparison.ai/best-vibe-coding-tools/'], ['논문 도구 비교', 'https://effortlessacademic.com/the-best-ai-tools-for-literature-review-in-2026/'], ['음성·음악 무료 범위', 'https://dev.to/cyberyogi/what-is-actually-free-for-ai-voice-music-and-sound-effects-in-2026-50bl'], ['자동화 도구 비교', 'https://www.enrichlabs.ai/blog/make-vs-zapier'], ['다글로 무료 범위', 'https://wikidocs.net/blog/@ai_agent_skill/38678/'], ['구글 학생 혜택', 'https://blog.google/innovation-and-ai/products/gemini-app/student-offer-google-ai/?amp=']].map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`).join('');
-let w = 0; const ro = new ResizeObserver(() => { const n = $('map').parentNode.clientWidth < 1000; if (n !== tall) draw(); }); ro.observe($('map').parentNode);
+let w = 0; const ro = new ResizeObserver(() => { if (isTall() !== tall) draw(); }); ro.observe($('q').closest('.in'));
 draw();
 }
 </script></body></html>
